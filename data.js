@@ -6,6 +6,10 @@ const GETX_DOCS = [
     summary: "Learn what GetX is, how to install it, and configure it as your application's entrypoint.",
     blocks: [
       {
+        type: "note",
+        text: "<strong>Disclaimer:</strong> This is an <em>unofficial</em>, simplified community documentation. For official package documentation, bug reports, and pull requests, refer to <a href='https://pub.dev/packages/get' target='_blank' rel='noopener noreferrer'>pub.dev/packages/get</a> and <a href='https://github.com/jonataslaw/getx' target='_blank' rel='noopener noreferrer'>GitHub</a>."
+      },
+      {
         type: "heading",
         text: "What is GetX?"
       },
@@ -173,7 +177,7 @@ const GETX_DOCS = [
       {
         type: "code",
         language: "dart",
-        code: "// Navigate to details page\nGet.toNamed('/details');\n\n// Navigate with parameters\nGet.toNamed('/profile', arguments: 'user_123');\n\n// Access arguments in the controller\nvar userId = Get.arguments;"
+        code: "// 1. Pass complex objects via arguments\nGet.toNamed('/profile', arguments: UserModel(id: 42, name: 'Alex'));\n\n// Access arguments inside target controller or view\nUserModel user = Get.arguments;\n\n// 2. Pass URL parameters & query strings\nGet.toNamed('/user/101?status=active');\n\n// Define route with path parameters\nGetPage(name: '/user/:id', page: () => UserDetailView());\n\n// Retrieve parameters in controller\nString userId = Get.parameters['id']!; // '101'\nString status = Get.parameters['status']!; // 'active'"
       },
       {
         type: "heading",
@@ -335,6 +339,19 @@ const GETX_DOCS = [
         type: "code",
         language: "dart",
         code: "// 1. Define translations\nclass Messages extends Translations {\n  @override\n  Map<String, Map<String, String>> get keys => {\n    'en_US': {\n      'hello': 'Hello World',\n    },\n    'es_ES': {\n      'hello': 'Hola Mundo',\n    }\n  };\n}\n\n// 2. Register translations in your app entrypoint\nGetMaterialApp(\n  translations: Messages(),\n  locale: Locale('en', 'US'), // default language\n  fallbackLocale: Locale('en', 'US'),\n);\n\n// 3. Use in your widget by adding .tr to the key\nText('hello'.tr);\n\n// 4. Change language dynamically\nGet.updateLocale(Locale('es', 'ES'));"
+      },
+      {
+        type: "heading",
+        text: "6. Built-in GetUtils Validators"
+      },
+      {
+        type: "paragraph",
+        text: "GetX comes with a suite of regex-free validation helper methods built into <code>GetUtils</code>:"
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "// Email & Phone Validation\nbool isEmail = GetUtils.isEmail(\"user@example.com\"); // true\nbool isPhone = GetUtils.isPhoneNumber(\"+1234567890\"); // true\n\n// URL & Numeric Validation\nbool isUrl = GetUtils.isURL(\"https://pub.dev/packages/get\"); // true\nbool isNum = GetUtils.isNum(\"42\"); // true\n\n// String case formatting\nString capitalized = GetUtils.capitalizeFirst(\"flutter\"); // 'Flutter'"
       }
     ]
   },

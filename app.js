@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
           matchText = doc.summary;
         }
 
-        // Search in block contents
+        // Search in block contents (paragraphs, headings, notes, lists, tables)
         doc.blocks.forEach(block => {
           if (block.type === 'paragraph' && block.text.toLowerCase().includes(q)) {
             score += 2;
@@ -318,6 +318,28 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           if (block.type === 'heading' && block.text.toLowerCase().includes(q)) {
             score += 4;
+          }
+          if (block.type === 'note' && block.text.toLowerCase().includes(q)) {
+            score += 2;
+            if (!matchText) matchText = block.text.replace(/<[^>]*>?/gm, '');
+          }
+          if (block.type === 'list') {
+            block.items.forEach(item => {
+              if (item.toLowerCase().includes(q)) {
+                score += 2;
+                if (!matchText) matchText = item.replace(/<[^>]*>?/gm, '');
+              }
+            });
+          }
+          if (block.type === 'table') {
+            block.rows.forEach(row => {
+              row.forEach(cell => {
+                if (cell.toLowerCase().includes(q)) {
+                  score += 2;
+                  if (!matchText) matchText = cell;
+                }
+              });
+            });
           }
         });
 
@@ -415,6 +437,22 @@ document.addEventListener('DOMContentLoaded', () => {
   
   window.addEventListener('resize', checkWidthForSearch);
   checkWidthForSearch();
+
+  // Back to Top button scroll handler
+  const backToTopBtn = document.getElementById('back-to-top');
+  if (backToTopBtn) {
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add('visible');
+      } else {
+        backToTopBtn.classList.remove('visible');
+      }
+    });
+
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 });
 
 // --- GLOBAL UTILITY: COPY CODE TO CLIPBOARD ---

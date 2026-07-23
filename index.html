@@ -21,6 +21,7 @@
         <div class="logo-icon">G</div>
         <span>GetX Docs</span>
         <span class="logo-badge">v4.7.3</span>
+        <span class="logo-badge" style="background: rgba(245, 158, 11, 0.15); color: var(--warning-color); border-color: rgba(245, 158, 11, 0.3);">Unofficial</span>
       </a>
     </div>
 
@@ -68,17 +69,29 @@
       </article>
 
       <!-- Bottom Navigation Footer -->
-      <footer style="margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between;">
-        <button id="prev-btn" class="sim-btn" style="visibility: hidden;">
-          <i class="fa-solid fa-chevron-left"></i> Previous
-        </button>
-        <button id="next-btn" class="sim-btn primary" style="visibility: hidden;">
-          Next <i class="fa-solid fa-chevron-right"></i>
-        </button>
+      <footer style="margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 2rem;">
+          <button id="prev-btn" class="sim-btn" style="visibility: hidden;">
+            <i class="fa-solid fa-chevron-left"></i> Previous
+          </button>
+          <button id="next-btn" class="sim-btn primary" style="visibility: hidden;">
+            Next <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div style="padding: 1rem 1.25rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; font-size: 0.8rem; color: var(--text-secondary); text-align: center; line-height: 1.5;">
+          <i class="fa-solid fa-triangle-exclamation" style="color: var(--warning-color); margin-right: 0.4rem;"></i>
+          <strong>Disclaimer:</strong> This is an <em>unofficial</em>, simplified documentation app for GetX. For official API references, technical issues, or support, visit <a href="https://pub.dev/packages/get" target="_blank" rel="noopener noreferrer" style="color: var(--accent-color); font-weight: 600;">pub.dev/packages/get</a> or the <a href="https://github.com/jonataslaw/getx" target="_blank" rel="noopener noreferrer" style="color: var(--accent-color); font-weight: 600;">GitHub Repository</a>.
+        </div>
       </footer>
     </main>
 
   </div>
+
+  <!-- Floating Back to Top Button -->
+  <button id="back-to-top" class="back-to-top-btn" aria-label="Back to Top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
 
   <!-- Load Scripts in order -->
   <script src="data.js"></script>
