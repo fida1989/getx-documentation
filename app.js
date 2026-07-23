@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const keywords = new Set([
       'import', 'void', 'class', 'extends', 'var', 'int', 'final', 'return', 
       'null', 'async', 'await', 'super', 'override', 'bool', 'new', 'with', 
-      'then', 'double', 'String', 'get', 'set'
+      'then', 'double', 'String', 'get', 'set', 'late'
     ]);
     
     // Tokenize strings, comments, words, or symbol blocks in a single pass to avoid corrupting injected tags

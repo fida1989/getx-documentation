@@ -388,9 +388,253 @@ const GETX_DOCS = [
         code: "class UserView extends GetView<UserController> {\n  @override\n  Widget build(BuildContext context) {\n    // controller.obx handles state routing automatically!\n    return Scaffold(\n      body: controller.obx(\n        (user) => Text(\"Hello ${user!.name}\"), // Success view\n        onLoading: CircularProgressIndicator(), // Loading view\n        onError: (error) => Text(\"Error: $error\"), // Error view\n      ),\n    );\n  }\n}"
       }
     ]
+  },
+  {
+    id: "reactive-workers",
+    category: "Pillars",
+    title: "Reactive Workers",
+    summary: "Execute background actions automatically when Rx variables change using ever, once, debounce, interval, and throttle.",
+    blocks: [
+      {
+        type: "heading",
+        text: "What are Workers?"
+      },
+      {
+        type: "paragraph",
+        text: "Workers are reactive event listeners in GetX that observe <code>Rx</code> variables and execute side-effects (like API calls, analytics logging, or validation) without triggering UI widget rebuilds."
+      },
+      {
+        type: "note",
+        text: "<strong>Important:</strong> Workers must always be initialized inside the <code>onInit()</code> lifecycle method of a <code>GetxController</code>."
+      },
+      {
+        type: "heading",
+        text: "The 5 Worker Types"
+      },
+      {
+        type: "list",
+        items: [
+          "<code>ever(rxVar, callback)</code> - Called every single time the observable value changes.",
+          "<code>once(rxVar, callback)</code> - Called ONLY the very first time the observable value changes.",
+          "<code>debounce(rxVar, callback, time)</code> - Waits for a pause in changes before calling. Perfect for search bars to avoid spamming APIs.",
+          "<code>interval(rxVar, callback, time)</code> - Executes at most once per duration, ignoring changes during the cooldown window.",
+          "<code>throttle(rxVar, callback, time)</code> - Executes immediately on the first change, then ignores subsequent changes for the specified duration."
+        ]
+      },
+      {
+        type: "heading",
+        text: "Search Input Debouncing Example"
+      },
+      {
+        type: "paragraph",
+        text: "Here is how to build a search controller that waits 500 milliseconds after the user stops typing before making an API call:"
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "class SearchController extends GetxController {\n  var searchQuery = ''.obs;\n  Worker? _searchWorker;\n\n  @override\n  void onInit() {\n    super.onInit();\n\n    // Debounce waits 500ms after the last character typed\n    _searchWorker = debounce(\n      searchQuery,\n      (query) => performSearch(query),\n      time: Duration(milliseconds: 500),\n    );\n  }\n\n  void performSearch(String query) {\n    if (query.isNotEmpty) {\n      print(\"Searching API for: $query\");\n    }\n  }\n\n  @override\n  void onClose() {\n    // Workers cancel automatically, or can be explicitly disposed\n    _searchWorker?.dispose();\n    super.onClose();\n  }\n}"
+      },
+      {
+        type: "heading",
+        text: "Worker Comparison Table"
+      },
+      {
+        type: "table",
+        headers: ["Worker", "Trigger Behavior", "Common Real-World Use Case"],
+        rows: [
+          ["ever", "Every change", "Auto-saving draft forms, syncing live chat"],
+          ["once", "First change only", "Welcome dialogs, tutorial hints, first login trigger"],
+          ["debounce", "After user pauses typing", "Search inputs, autocomplete suggestions"],
+          ["interval", "Periodic max execution", "Preventing double-clicks, spam control"],
+          ["throttle", "Immediate then cooldown", "Scroll events, window resize triggers"]
+        ]
+      }
+    ]
+  },
+  {
+    id: "get-storage",
+    category: "Utilities",
+    title: "GetStorage Local Persistence",
+    summary: "Fast, synchronous key-value storage engine for session tokens, user settings, and offline data.",
+    blocks: [
+      {
+        type: "heading",
+        text: "What is GetStorage?"
+      },
+      {
+        type: "paragraph",
+        text: "<code>GetStorage</code> is an ultra-fast, synchronous key-value database built specifically for Flutter by the GetX team. It combines the speed of memory reads with automatic background persistence, making it faster than SharedPreferences."
+      },
+      {
+        type: "heading",
+        text: "Setup & Initialization"
+      },
+      {
+        type: "paragraph",
+        text: "First, initialize <code>GetStorage</code> inside your <code>main()</code> entrypoint before <code>runApp()</code>:"
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "import 'package:flutter/material.dart';\nimport 'package:get/get.dart';\nimport 'package:get_storage/get_storage.dart';\n\nvoid main() async {\n  // Ensure Flutter bindings & GetStorage are ready\n  WidgetsFlutterBinding.ensureInitialized();\n  await GetStorage.init();\n\n  runApp(GetMaterialApp(home: HomeScreen()));\n}"
+      },
+      {
+        type: "heading",
+        text: "Basic CRUD Operations"
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "final box = GetStorage();\n\n// 1. Write values (Supports String, int, double, bool, List, Map)\nbox.write('isLoggedIn', true);\nbox.write('username', 'Alex');\nbox.write('user_profile', {'id': 101, 'role': 'admin'});\n\n// 2. Read values (Returns null if key does not exist)\nbool isAuth = box.read('isLoggedIn') ?? false;\nString name = box.read('username') ?? 'Guest';\n\n// 3. Listen to changes in real-time\nbox.listenKey('username', (val) {\n  print(\"Username changed to: $val\");\n});\n\n// 4. Remove a key or erase container\nbox.remove('username');\nbox.erase(); // Erases all keys"
+      },
+      {
+        type: "heading",
+        text: "Binding Storage to Reactive State"
+      },
+      {
+        type: "paragraph",
+        text: "You can seamlessly sync a GetX observable variable directly with <code>GetStorage</code>:"
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "class SettingsController extends GetxController {\n  final _box = GetStorage();\n  var isDarkMode = false.obs;\n\n  @override\n  void onInit() {\n    super.onInit();\n    // Load saved value on startup\n    isDarkMode.value = _box.read('isDarkMode') ?? false;\n\n    // Automatically save whenever isDarkMode changes\n    ever(isDarkMode, (val) => _box.write('isDarkMode', val));\n  }\n\n  void toggleTheme() => isDarkMode.toggle();\n}"
+      }
+    ]
+  },
+  {
+    id: "base-widgets",
+    category: "Utilities",
+    title: "Base Widgets & Responsive UI",
+    summary: "Simplify views using GetView, GetWidget, and build responsive layouts using GetResponsiveView.",
+    blocks: [
+      {
+        type: "heading",
+        text: "GetView<T>"
+      },
+      {
+        type: "paragraph",
+        text: "<code>GetView<T></code> is a lightweight substitute for <code>StatelessWidget</code>. It automatically exposes a typed <code>controller</code> property, eliminating the need to call <code>Get.find<T>()</code> inside your <code>build()</code> method."
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "class ProfileView extends GetView<ProfileController> {\n  @override\n  Widget build(BuildContext context) {\n    // 'controller' is automatically retrieved via Get.find()\n    return Scaffold(\n      appBar: AppBar(title: Text(controller.title)),\n      body: Obx(() => Text(\"User: ${controller.userName}\")),\n    );\n  }\n}"
+      },
+      {
+        type: "heading",
+        text: "GetWidget<T>"
+      },
+      {
+        type: "paragraph",
+        text: "Similar to <code>GetView</code>, but <code>GetWidget</code> caches the controller instance internally. It is ideal when using tagged instances or factories with <code>Get.create()</code>."
+      },
+      {
+        type: "heading",
+        text: "GetResponsiveView for Multi-Device Layouts"
+      },
+      {
+        type: "paragraph",
+        text: "Instead of writing verbose <code>MediaQuery</code> or <code>LayoutBuilder</code> conditional blocks, extend <code>GetResponsiveView</code> to automatically render different screens for Phone, Tablet, Desktop, and Watch."
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "class DashboardView extends GetResponsiveView<DashboardController> {\n  @override\n  Widget? phone() => Scaffold(body: MobileLayout());\n\n  @override\n  Widget? tablet() => Scaffold(body: TabletLayout());\n\n  @override\n  Widget? desktop() => Scaffold(\n    body: Row(\n      children: [\n        SidebarWidget(),\n        Expanded(child: DesktopMainContent()),\n      ],\n    ),\n  );\n}"
+      }
+    ]
+  },
+  {
+    id: "advanced-di",
+    category: "Advanced",
+    title: "Advanced DI & Lifecycles",
+    summary: "Master permanent instances, tagged controllers, lifecycle hooks, and memory leak prevention.",
+    blocks: [
+      {
+        type: "heading",
+        text: "Permanent Controllers & Singletons"
+      },
+      {
+        type: "paragraph",
+        text: "By default, GetX disposes controllers when their associated screen route closes. If you need a controller (like an Authentication or Theme service) to remain active throughout the app's lifetime, set <code>permanent: true</code>:"
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "// Will remain in RAM permanently even if routes pop\nGet.put(AuthService(), permanent: true);"
+      },
+      {
+        type: "heading",
+        text: "Tagged Dependencies"
+      },
+      {
+        type: "paragraph",
+        text: "If you need multiple instances of the same controller class (e.g. separate cart controllers for separate shopping tabs), use the <code>tag</code> parameter:"
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "// Register separate instances using tags\nGet.put(CartController(), tag: 'tab_electronics');\nGet.put(CartController(), tag: 'tab_fashion');\n\n// Retrieve a specific tagged instance\nfinal electronicsCart = Get.find<CartController>(tag: 'tab_electronics');"
+      },
+      {
+        type: "heading",
+        text: "GetxController Lifecycle Hooks"
+      },
+      {
+        type: "paragraph",
+        text: "Understanding the controller lifecycle ensures clean memory management and prevents memory leaks:"
+      },
+      {
+        type: "list",
+        items: [
+          "<code>onInit()</code> - Called immediately when the controller is allocated in memory. Ideal for initializing workers and loading initial state.",
+          "<code>onReady()</code> - Called 1 frame after <code>onInit()</code>, once the widget rendered on screen. Perfect for opening dialogs, snackbars, or async fetch requests.",
+          "<code>onClose()</code> - Called before the controller is deleted from memory. Essential for closing StreamControllers, TextEditingControllers, and Timers."
+        ]
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "class VideoPlayerController extends GetxController {\n  late AnimationController animController;\n\n  @override\n  void onInit() {\n    super.onInit();\n    print(\"1. Memory allocated\");\n  }\n\n  @override\n  void onReady() {\n    super.onReady();\n    print(\"2. UI rendered. Safe to show dialogs.\");\n  }\n\n  @override\n  void onClose() {\n    animController.dispose(); // Prevent animation memory leak!\n    super.onClose();\n    print(\"3. Memory released\");\n  }\n}"
+      }
+    ]
+  },
+  {
+    id: "nested-navigation",
+    category: "Advanced",
+    title: "Nested Navigation & Tabs",
+    summary: "Build persistent bottom navigation bars with independent route stacks using Get.nestedKey.",
+    blocks: [
+      {
+        type: "heading",
+        text: "Why Nested Navigation?"
+      },
+      {
+        type: "paragraph",
+        text: "When building applications with a persistent <code>BottomNavigationBar</code>, you often want each tab to maintain its own navigation stack. GetX provides <code>Get.nestedKey(id)</code> to achieve contextless nested routing."
+      },
+      {
+        type: "heading",
+        text: "Implementation Guide"
+      },
+      {
+        type: "paragraph",
+        text: "Wrap your main body area with a <code>Navigator</code> widget assigned a unique <code>Get.nestedKey(id)</code> integer:"
+      },
+      {
+        type: "code",
+        language: "dart",
+        code: "class MainTabScreen extends StatelessWidget {\n  final int tabNavigatorId = 1;\n\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(\n      body: Navigator(\n        key: Get.nestedKey(tabNavigatorId),\n        initialRoute: '/home',\n        onGenerateRoute: (settings) {\n          if (settings.name == '/home') {\n            return GetPageRoute(page: () => TabHomeScreen());\n          } else if (settings.name == '/settings') {\n            return GetPageRoute(page: () => TabSettingsScreen());\n          }\n          return null;\n        },\n      ),\n      bottomNavigationBar: BottomNavigationBar(\n        onTap: (index) {\n          if (index == 0) {\n            Get.toNamed('/home', id: tabNavigatorId);\n          } else {\n            Get.toNamed('/settings', id: tabNavigatorId);\n          }\n        },\n        items: [\n          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),\n          BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),\n        ],\n      ),\n    );\n  }\n}"
+      },
+      {
+        type: "note",
+        text: "<strong>Key Rule:</strong> When triggering navigation within the nested navigator tab, always pass the <code>id</code> parameter: <code>Get.toNamed('/details', id: 1);</code>"
+      }
+    ]
   }
 ];
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { GETX_DOCS };
 }
+
